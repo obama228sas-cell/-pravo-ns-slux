@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123d3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>Право на слух</title>
+<style>
+:root{
+  --ink:#172e32;
+  --muted:#4e6360;
+  --teal:#086059;
+  --teal-dark:#123d3c;
+  --red:#9f3c23;
+  --line:#d2dcd6;
+  --paper:#fbfaf6;
+  --card:#ffffff;
+  --soft:#f1f4ef;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  background:var(--paper);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  padding-bottom:env(safe-area-inset-bottom,24px);
+}
+header{
+  background:var(--teal-dark);
+  color:#fff9e9;
+  padding:22px 18px 20px;
+}
+.wrap{max-width:860px;margin:0 auto}
+header .over{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#b8d9c8}
+header h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(26px,6vw,38px);margin:6px 0 4px;line-height:1.12}
+header p{margin:0;color:#dce8e1;font-size:14.5px;max-width:60ch}
+main{padding:16px 14px 48px}
+.catalog{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
+.ep-pill{
+  flex:0 0 auto;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  border-radius:12px;
+  padding:10px 14px;
+  text-align:left;
+  cursor:pointer;
+  min-width:210px;
+  max-width:290px;
+}
+.ep-pill.active{border-color:var(--teal);background:#ecf5f3;box-shadow:0 0 0 1px var(--teal)}
+.ep-pill .sub{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--red)}
+.ep-pill .ttl{font-weight:600;font-size:14.5px;margin-top:2px;line-height:1.3}
+.ep-pill .meta{font-size:12px;color:var(--muted);margin-top:3px}
+
+.player-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  box-shadow:0 4px 18px rgba(18,61,60,.06);
+  position:sticky;
+  top:8px;
+  z-index:20;
+}
+.ep-tag{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.11em;color:var(--red)}
+.ep-title{font-family:Georgia,serif;font-size:clamp(20px,5vw,26px);margin:4px 0 2px;line-height:1.18}
+.ep-sub{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.now-chap{font-size:13px;color:var(--teal);font-weight:600;margin-bottom:8px;min-height:1.3em}
+
+.progress-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.time{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:42px}
+.time.right{text-align:right}
+input[type=range]{
+  flex:1;
+  accent-color:var(--teal);
+  height:6px;
+  cursor:pointer;
+}
+.controls{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.ctrl-main{display:flex;align-items:center;gap:10px}
+.btn{
+  border:1px solid var(--line);
+  background:var(--soft);
+  color:var(--ink);
+  border-radius:10px;
+  padding:9px 13px;
+  font:600 14px/1 inherit;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.btn:active{transform:scale(.97)}
+.btn-play{
+  background:var(--teal);
+  border-color:var(--teal);
+  color:#fff;
+  padding:11px 20px;
+  min-width:116px;
+  font-size:15px;
+}
+.speed-group{display:flex;gap:4px}
+.btn-speed{padding:7px 9px;font-size:12.5px;border-radius:8px}
+.btn-speed.active{background:var(--teal-dark);border-color:var(--teal-dark);color:#fff}
+
+.tabs{
+  display:flex;
+  gap:6px;
+  margin:18px 0 12px;
+  overflow-x:auto;
+  border-bottom:1px solid var(--line);
+  padding-bottom:8px;
+}
+.tab{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font:600 14.5px/1.2 inherit;
+  padding:8px 12px;
+  border-radius:9px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.tab.active{background:#e7f1ee;color:var(--teal-dark)}
+.panel{display:none}
+.panel.active{display:block}
+
+.chap-list{display:flex;flex-direction:column;gap:6px}
+.chap-btn{
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+  width:100%;
+  text-align:left;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:11px 13px;
+  cursor:pointer;
+  color:var(--ink);
+  font:500 15px/1.35 inherit;
+}
+.chap-btn.active{border-color:var(--teal);background:#edf6f4}
+.chap-btn .ts{
+  font-variant-numeric:tabular-nums;
+  font-weight:700;
+  color:var(--red);
+  min-width:46px;
+  font-size:14px;
+}
+
+.doc-box{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:16px 18px;
+}
+.doc-box h2{font-family:Georgia,serif;font-weight:400;font-size:21px;margin:1.1em 0 .45em}
+.doc-box h2:first-child{margin-top:0}
+.doc-box h3{font-family:Georgia,serif;font-weight:400;font-size:17.5px;margin:1em 0 .35em;color:var(--teal-dark)}
+.doc-box p,.doc-box li{max-width:74ch}
+.doc-box a{color:var(--teal);text-underline-offset:3px}
+.doc-box blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid var(--red);background:#f6f3eb;border-radius:0 8px 8px 0}
+.doc-box hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.scroll{overflow-x:auto;margin:12px -4px;padding:0 4px}
+table{border-collapse:collapse;font-size:13.5px;line-height:1.45;width:100%;min-width:560px}
+th{text-align:left;color:#fff;background:#1a4d49}
+td,th{padding:8px 10px;vertical-align:top}
+td{border-bottom:1px solid var(--line)}
+tbody tr:nth-child(even){background:#f3f6f1}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:15.5px}
+.download-link{display:inline-block;margin-top:10px;font-size:13px;color:var(--muted)}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+
+@media(min-width:700px){
+  header{padding:28px 24px 24px}
+  main{padding:22px 24px 64px}
+  .player-card{padding:20px 22px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="over">Персональный аудиокурс</div>
+    <h1>Право на слух</h1>
+    <p>Слушай с телефона в любом месте. Прогресс сохраняется автоматически, главы переключаются в одно касание.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="catalog" class="catalog" aria-label="Список выпусков"></div>
+
+  <section class="player-card" id="playerCard" hidden>
+    <div class="ep-tag" id="epSubject"></div>
+    <h2 class="ep-title" id="epTitle"></h2>
+    <p class="ep-sub" id="epSubtitle"></p>
+    <div class="now-chap" id="nowChap"></div>
+
+    <audio id="audio" preload="metadata"></audio>
+
+    <div class="progress-row">
+      <span class="time" id="tCur">00:00</span>
+      <input type="range" id="seek" min="0" max="100" value="0" step="0.5" aria-label="Позиция воспроизведения">
+      <span class="time right" id="tDur">00:00</span>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-main">
+        <button type="button" class="btn" id="btnBack" aria-label="Назад 15 секунд">−15с</button>
+        <button type="button" class="btn btn-play" id="btnPlay">Слушать</button>
+        <button type="button" class="btn" id="btnFwd" aria-label="Вперёд 15 секунд">+15с</button>
+      </div>
+      <div class="speed-group" id="speeds" aria-label="Скорость воспроизведения">
+        <button type="button" class="btn btn-speed" data-rate="0.85">0.85×</button>
+        <button type="button" class="btn btn-speed active" data-rate="1">1×</button>
+        <button type="button" class="btn btn-speed" data-rate="1.15">1.15×</button>
+        <button type="button" class="btn btn-speed" data-rate="1.25">1.25×</button>
+        <button type="button" class="btn btn-speed" data-rate="1.5">1.5×</button>
+      </div>
+    </div>
+    <a id="dlLink" class="download-link" download>Скачать аудиофайл (M4A)</a>
+  </section>
+
+  <nav class="tabs" id="tabs" hidden>
+    <button type="button" class="tab active" data-tab="chapters">Главы</button>
+    <button type="button" class="tab" data-tab="notes">Шпаргалка и нормы</button>
+    <button type="button" class="tab" data-tab="script">Сценарий</button>
+    <button type="button" class="tab" data-tab="tasks">Задачи и эталон</button>
+  </nav>
+
+  <section id="tab-chapters" class="panel active"></section>
+  <section id="tab-notes" class="panel"></section>
+  <section id="tab-script" class="panel"></section>
+  <section id="tab-tasks" class="panel"></section>
+
+  <div id="status" class="empty">Загрузка каталога выпусков…</div>
+</main>
+
+<script>
+const audio = document.getElementById('audio');
+const seek = document.getElementById('seek');
+const tCur = document.getElementById('tCur');
+const tDur = document.getElementById('tDur');
+const btnPlay = document.getElementById('btnPlay');
+const nowChap = document.getElementById('nowChap');
+
+let episodes = [];
+let current = null;
+let seeking = false;
+let lastSaved = 0;
+
+function fmt(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return '00:00';
+  const s = Math.floor(sec);
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function posKey(id) { return `pravo_pos_${id}`; }
+function savePos(force = false) {
+  if (!current || !Number.isFinite(audio.currentTime)) return;
+  const now = Date.now();
+  if (!force && now - lastSaved < 2000) return;
+  lastSaved = now;
+  try { localStorage.setItem(posKey(current.id), String(audio.currentTime)); } catch {}
+}
+
+function updateActiveChapter() {
+  if (!current) return;
+  const t = audio.currentTime || 0;
+  let activeIdx = 0;
+  for (let i = 0; i < current.chapters.length; i++) {
+    if (t >= current.chapters[i].start_s - 0.25) activeIdx = i;
+  }
+  const ch = current.chapters[activeIdx];
+  nowChap.textContent = ch ? `Сейчас: ${ch.start_mmss} · ${ch.title}` : '';
+  document.querySelectorAll('.chap-btn').forEach((el, idx) => {
+    el.classList.toggle('active', idx === activeIdx);
+  });
+  if ('mediaSession' in navigator && ch) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: `${current.title} — ${ch.title}`,
+      artist: 'Право на слух',
+      album: current.subject,
+    });
+  }
+}
+
+function renderEpisode(ep) {
+  current = ep;
+  document.getElementById('playerCard').hidden = false;
+  document.getElementById('tabs').hidden = false;
+  document.getElementById('status').hidden = true;
+
+  document.getElementById('epSubject').textContent = `${ep.subject} · ${ep.date}`;
+  document.getElementById('epTitle').textContent = ep.title;
+  document.getElementById('epSubtitle').textContent = ep.subtitle;
+  const dl = document.getElementById('dlLink');
+  dl.href = ep.audio_url;
+  dl.textContent = `Скачать M4A (${ep.duration_mmss})`;
+
+  document.querySelectorAll('.ep-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.id === ep.id);
+  });
+
+  audio.src = ep.audio_url;
+  const savedRate = Number(localStorage.getItem('pravo_rate') || '1');
+  setRate(savedRate);
+
+  audio.addEventListener('loadedmetadata', () => {
+    seek.max = audio.duration || ep.duration_s || 100;
+    tDur.textContent = fmt(audio.duration || ep.duration_s);
+    const savedPos = Number(localStorage.getItem(posKey(ep.id)) || '0');
+    if (savedPos > 2 && savedPos < (audio.duration || ep.duration_s) - 5) {
+      audio.currentTime = savedPos;
+      seek.value = savedPos;
+      tCur.textContent = fmt(savedPos);
+    }
+    updateActiveChapter();
+  }, { once: true });
+
+  tDur.textContent = ep.duration_mmss;
+  tCur.textContent = '00:00';
+  seek.value = 0;
+
+  const chBox = document.getElementById('tab-chapters');
+  chBox.innerHTML = `<div class="chap-list">${ep.chapters.map((c, i) =>
+    `<button type="button" class="chap-btn" data-time="${c.start_s}"><span class="ts">${c.start_mmss}</span><span>${i + 1}. ${c.title}</span></button>`
+  ).join('')}</div>`;
+  chBox.querySelectorAll('.chap-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = Number(btn.dataset.time);
+      const go = () => { audio.currentTime = target; audio.play(); };
+      if (audio.readyState === 0) {
+        audio.addEventListener('loadedmetadata', go, { once: true });
+        audio.load();
+      } else {
+        go();
+      }
+    });
+  });
+
+  document.getElementById('tab-notes').innerHTML = `<div class="doc-box">${ep.notes_html}</div>`;
+  document.getElementById('tab-script').innerHTML = `<div class="doc-box">${ep.script_html}</div>`;
+  document.getElementById('tab-tasks').innerHTML = `<div class="doc-box">${ep.tasks_html}<details><summary>Показать эталон ответа (после своего ответа)</summary>${ep.key_html}</details></div>`;
+  updateActiveChapter();
+}
+
+function setRate(rate) {
+  const valid = [0.85, 1, 1.15, 1.25, 1.5].includes(rate) ? rate : 1;
+  audio.playbackRate = valid;
+  try { localStorage.setItem('pravo_rate', String(valid)); } catch {}
+  document.querySelectorAll('.btn-speed').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.rate) === valid);
+  });
+}
+
+btnPlay.addEventListener('click', () => {
+  if (audio.paused) audio.play(); else audio.pause();
+});
+document.getElementById('btnBack').addEventListener('click', () => {
+  audio.currentTime = Math.max(0, (audio.currentTime || 0) - 15);
+  savePos(true);
+});
+document.getElementById('btnFwd').addEventListener('click', () => {
+  const max = audio.duration || (current ? current.duration_s : 0);
+  audio.currentTime = Math.min(max, (audio.currentTime || 0) + 15);
+  savePos(true);
+});
+document.querySelectorAll('.btn-speed').forEach(b => {
+  b.addEventListener('click', () => setRate(Number(b.dataset.rate)));
+});
+
+seek.addEventListener('input', () => {
+  seeking = true;
+  tCur.textContent = fmt(Number(seek.value));
+});
+seek.addEventListener('change', () => {
+  audio.currentTime = Number(seek.value);
+  seeking = false;
+  savePos(true);
+});
+
+audio.addEventListener('play', () => { btnPlay.textContent = 'Пауза'; });
+audio.addEventListener('pause', () => { btnPlay.textContent = 'Слушать'; savePos(true); });
+audio.addEventListener('ended', () => { btnPlay.textContent = 'Заново'; savePos(true); });
+audio.addEventListener('timeupdate', () => {
+  if (!seeking) {
+    seek.value = audio.currentTime;
+    tCur.textContent = fmt(audio.currentTime);
+  }
+  savePos(false);
+  updateActiveChapter();
+});
+
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('seekbackward', () => {
+    audio.currentTime = Math.max(0, audio.currentTime - 15);
+  });
+  navigator.mediaSession.setActionHandler('seekforward', () => {
+    audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 15);
+  });
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab.dataset.tab}`));
+  });
+});
+
+fetch('episodes.json')
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(data => {
+    episodes = data.episodes || [];
+    if (!episodes.length) {
+      document.getElementById('status').textContent = 'Пока нет опубликованных выпусков.';
+      return;
+    }
+    const cat = document.getElementById('catalog');
+    cat.innerHTML = episodes.map(ep =>
+      `<button type="button" class="ep-pill" data-id="${ep.id}"><div class="sub">${ep.subject}</div><div class="ttl">${ep.title}</div><div class="meta">${ep.duration_mmss} · ${ep.date}</div></button>`
+    ).join('');
+    cat.querySelectorAll('.ep-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const found = episodes.find(e => e.id === pill.dataset.id);
+        if (found) renderEpisode(found);
+      });
+    });
+    renderEpisode(episodes[0]);
+  })
+  .catch(err => {
+    document.getElementById('status').textContent = 'Не удалось загрузить episodes.json. Открой сайт через GitHub Pages или локальный HTTP-сервер (' + err.message + ').';
+  });
+</script>
+</body>
+</html>

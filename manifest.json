@@ -1,0 +1,10 @@
+{
+  "name": "Право на слух",
+  "short_name": "Право на слух",
+  "description": "Персональный аудиокурс по праву с главами, шпаргалками и проверкой знаний",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf6",
+  "theme_color": "#123d3c",
+  "lang": "ru"
+}
